@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediQueue AI - Doctor Appointments & Redis Queue System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>MediQueue AI</h1>
+        <p class="subtitle">Doctor Appointments & Redis Patient Queue Management</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="status-badge" id="wsStatus">
+        <span class="dot pulse"></span>
+        <span id="wsStatusText">WebSocket Connected</span>
+      </div>
+      <button class="btn btn-secondary" id="seedDemoBtn">⚡ Seed Demo Queue</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Doctor Selector Toolbar -->
+    <section class="toolbar-card">
+      <div class="toolbar-left">
+        <label for="doctorSelect">Active Doctor Console:</label>
+        <select id="doctorSelect" class="custom-select"></select>
+      </div>
+      <div class="toolbar-right" id="doctorMeta">
+        <!-- Injected via JS -->
+      </div>
+    </section>
+
+    <!-- Main Grid: Redis Queue Visualizer & Patient Booking -->
+    <div class="dashboard-grid">
+      <!-- Left Column: Redis Queue Visualizer & Doctor Controls -->
+      <div class="col">
+        <section class="card glass-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🔴 Live Redis Patient Queue</h2>
+              <p class="card-subtitle">Real-time FIFO queue managed in Redis (`queue:doctor:{id}`)</p>
+            </div>
+            <div class="badge badge-accent" id="queueCountBadge">0 Patients</div>
+          </div>
+
+          <!-- Doctor Queue Action Bar -->
+          <div class="action-bar">
+            <button class="btn btn-primary" id="getNextPatientBtn">
+              <span class="icon">👤</span> Get Next Patient
+            </button>
+            <button class="btn btn-success" id="completeConsultationBtn" disabled>
+              <span class="icon">✓</span> Complete Current Consultation
+            </button>
+          </div>
+
+          <!-- Active Consultation Highlight -->
+          <div id="activeConsultationCard" class="active-consultation-box empty">
+            <div class="empty-state">No patient currently in consultation.</div>
+          </div>
+
+          <!-- Queue List Items -->
+          <div class="queue-container" id="queueList">
+            <div class="empty-state">Queue is empty for this doctor.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Patient Booking, Slots & AI Recommendations -->
+      <div class="col">
+        <!-- AI Slot Recommendation Module -->
+        <section class="card glass-card ai-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">✨ AI Slot Recommendation</h2>
+              <p class="card-subtitle">Analyzes booking patterns, delay probability, & doctor schedule continuity</p>
+            </div>
+            <button class="btn btn-sm btn-outline-ai" id="refreshAiBtn">Refresh AI Analysis</button>
+          </div>
+
+          <div id="aiRecommendationsList" class="ai-recommendations">
+            <div class="empty-state">Select a doctor to view AI recommended time slots.</div>
+          </div>
+        </section>
+
+        <!-- Book Appointment & Redis Cache Inspector -->
+        <section class="card glass-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">📅 Book Appointment</h2>
+              <p class="card-subtitle">Validates availability, inserts to DB, pushes to Redis queue</p>
+            </div>
+            <div class="cache-tag" id="cacheStatusTag">Redis Cache: Miss</div>
+          </div>
+
+          <form id="bookingForm" class="booking-form">
+            <div class="form-group">
+              <label for="patientSelect">Select Patient:</label>
+              <select id="patientSelect" class="custom-select" required></select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bookingDate">Date:</label>
+                <input type="date" id="bookingDate" class="custom-input" required>
+              </div>
+              <div class="form-group">
+                <label for="slotSelect">Available Slot:</label>
+                <select id="slotSelect" class="custom-select" required>
+                  <option value="">Select a date first...</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <span class="icon">+</span> Create Appointment & Enqueue
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- API Test Workbench & Terminal Log -->
+    <section class="card glass-card workbench-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🛠️ API Endpoint Tester & Redis Log Workbench</h2>
+          <p class="card-subtitle">Execute and inspect all 7 required API specifications</p>
+        </div>
+      </div>
+
+      <div class="api-button-grid">
+        <button class="btn btn-pill" onclick="testApi('CREATE_APPOINTMENT')">1. Create Appointment</button>
+        <button class="btn btn-pill" onclick="testApi('GET_QUEUE')">2. Get Doctor Queue</button>
+        <button class="btn btn-pill" onclick="testApi('UPDATE_STATUS')">3. Update Status</button>
+        <button class="btn btn-pill" onclick="testApi('GET_NEXT')">4. Get Next Patient</button>
+        <button class="btn btn-pill" onclick="testApi('CANCEL_APPOINTMENT')">5. Cancel Appointment</button>
+        <button class="btn btn-pill" onclick="testApi('GET_SLOTS')">6. Get Available Slots</button>
+        <button class="btn btn-pill" onclick="testApi('AI_RECOMMEND')">7. AI Slot Recommendation</button>
+      </div>
+
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">HTTP Response & Redis State Monitor</span>
+        </div>
+        <pre class="terminal-content" id="apiConsole">Ready. Click any API endpoint button above to test system logic...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

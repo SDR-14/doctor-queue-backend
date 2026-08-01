@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "Doctor Queue Management System",
+    "description": "Complete API collection for the Doctor Queue & Appointment Management System. All 7 required APIs with sample payloads.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "doc-101",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API 1 - Create Appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient_id\": \"pat-201\",\n  \"doctor_id\": \"doc-101\",\n  \"date\": \"2026-08-01\",\n  \"time_slot\": \"10:00-10:30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments"]
+        },
+        "description": "Creates an appointment. Validates patient & doctor, checks slot conflict in DB, inserts appointment, pushes patient to Redis FIFO queue (RPUSH), and invalidates slot cache. Broadcasts WebSocket event."
+      }
+    },
+    {
+      "name": "API 2 - Get Doctor Queue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/queue",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors", "{{doctorId}}", "queue"]
+        },
+        "description": "Fetches the live Redis FIFO patient queue for a doctor. Uses LRANGE to read the ordered list. Returns patient details joined from DB."
+      }
+    },
+    {
+      "name": "API 3 - Update Consultation Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}", "status"]
+        },
+        "description": "Updates appointment status. Valid values: scheduled, in_consultation, completed, skipped, cancelled. On completed/skipped/cancelled, removes patient from Redis queue using LREM. Broadcasts WebSocket event."
+      }
+    },
+    {
+      "name": "API 4 - Get Next Patient",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/next-patient",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors", "{{doctorId}}", "next-patient"]
+        },
+        "description": "Peeks at the top of the Redis queue (LINDEX 0) without removing the patient. Returns full patient details for the doctor to call next."
+      }
+    },
+    {
+      "name": "API 5 - Cancel Appointment",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}"]
+        },
+        "description": "Cancels an appointment. Updates DB status to cancelled, removes from Redis queue (LREM), invalidates slot cache (DEL) so slot is immediately bookable again. Broadcasts WebSocket event."
+      }
+    },
+    {
+      "name": "API 6 - Get Available Slots (Call 1 - Cache MISS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/slots?date=2026-08-01",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors", "{{doctorId}}", "slots"],
+          "query": [
+            {
+              "key": "date",
+              "value": "2026-08-01"
+            }
+          ]
+        },
+        "description": "First call: Redis cache MISS. Computes available slots from doctor schedule minus booked appointments, stores in Redis with 300s TTL. Response source = DATABASE_COMPUTED_AND_CACHED."
+      }
+    },
+    {
+      "name": "API 6 - Get Available Slots (Call 2 - Cache HIT)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/slots?date=2026-08-01",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors", "{{doctorId}}", "slots"],
+          "query": [
+            {
+              "key": "date",
+              "value": "2026-08-01"
+            }
+          ]
+        },
+        "description": "Second call: Redis cache HIT. Returns instantly from Redis memory. Response source = REDIS_CACHE_HIT. This demonstrates the 300s TTL caching strategy."
+      }
+    },
+    {
+      "name": "API 7 - AI Slot Recommendation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/recommend-slots",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors", "{{doctorId}}", "recommend-slots"]
+        },
+        "description": "AI heuristic slot scoring engine. Analyzes: (A) Historical completion rates, (B) Time-of-day optimization, (C) Doctor workflow continuity, (D) Live Redis queue depth. Returns top 5 recommended slots with confidence scores and rationale tags."
+      }
+    },
+    {
+      "name": "HELPER - Seed Demo Queue",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/seed-demo",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "seed-demo"]
+        },
+        "description": "Seeds 3 demo appointments into the queue for doc-101. Use this to quickly populate data for demonstration."
+      }
+    },
+    {
+      "name": "HELPER - Get All Doctors",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/doctors",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "doctors"]
+        },
+        "description": "Returns all doctors: doc-101 (Cardiology), doc-102 (General Physician), doc-103 (Pediatrics)."
+      }
+    },
+    {
+      "name": "HELPER - Get All Patients",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/patients",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "patients"]
+        },
+        "description": "Returns all patients: pat-201 to pat-205."
+      }
+    }
+  ]
+}

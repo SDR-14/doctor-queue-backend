@@ -1,0 +1,152 @@
+{
+  "doctors": [
+    {
+      "id": "doc-101",
+      "name": "Dr. Sarah Jenkins",
+      "specialty": "Cardiology",
+      "working_start": "09:00",
+      "working_end": "17:00",
+      "slot_duration_mins": 30
+    },
+    {
+      "id": "doc-102",
+      "name": "Dr. Marcus Vance",
+      "specialty": "General Physician",
+      "working_start": "09:00",
+      "working_end": "17:00",
+      "slot_duration_mins": 30
+    },
+    {
+      "id": "doc-103",
+      "name": "Dr. Elena Rostova",
+      "specialty": "Pediatrics",
+      "working_start": "10:00",
+      "working_end": "16:00",
+      "slot_duration_mins": 30
+    }
+  ],
+  "patients": [
+    {
+      "id": "pat-201",
+      "name": "Alice Smith",
+      "phone": "+15550101",
+      "email": "alice@example.com"
+    },
+    {
+      "id": "pat-202",
+      "name": "Bob Johnson",
+      "phone": "+15550102",
+      "email": "bob@example.com"
+    },
+    {
+      "id": "pat-203",
+      "name": "Charlie Davis",
+      "phone": "+15550103",
+      "email": "charlie@example.com"
+    },
+    {
+      "id": "pat-204",
+      "name": "Diana Prince",
+      "phone": "+15550104",
+      "email": "diana@example.com"
+    },
+    {
+      "id": "pat-205",
+      "name": "Ethan Hunt",
+      "phone": "+15550105",
+      "email": "ethan@example.com"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "apt-1785493568782-200",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-07-31",
+      "time_slot": "09:00-09:30",
+      "status": "completed",
+      "created_at": "2026-07-31T10:26:08.783Z",
+      "updated_at": "2026-08-01T07:11:49.335Z"
+    },
+    {
+      "id": "apt-1785493570760-44",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-07-31",
+      "time_slot": "09:30-10:00",
+      "status": "cancelled",
+      "created_at": "2026-07-31T10:26:10.760Z",
+      "updated_at": "2026-07-31T10:26:18.036Z"
+    },
+    {
+      "id": "apt-1785568322674-961",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-07-31",
+      "time_slot": "09:30-10:00",
+      "status": "cancelled",
+      "created_at": "2026-08-01T07:12:02.677Z",
+      "updated_at": "2026-08-01T07:12:23.986Z"
+    },
+    {
+      "id": "apt-1785568485570-504",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "10:00-10:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T07:14:45.570Z",
+      "updated_at": "2026-08-01T08:02:09.884Z"
+    },
+    {
+      "id": "apt-1785570907956-643",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "09:00-09:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T07:55:07.957Z",
+      "updated_at": "2026-08-01T08:02:14.315Z"
+    },
+    {
+      "id": "apt-1785571184640-426",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "10:00-10:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T07:59:44.640Z",
+      "updated_at": "2026-08-01T08:02:19.211Z"
+    },
+    {
+      "id": "apt-1785571665005-181",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "10:00-10:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T08:07:45.006Z",
+      "updated_at": "2026-08-01T08:12:06.136Z"
+    },
+    {
+      "id": "apt-1785572774491-192",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "10:00-10:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T08:26:14.493Z",
+      "updated_at": "2026-08-01T08:37:08.131Z"
+    },
+    {
+      "id": "apt-1785573458622-254",
+      "patient_id": "pat-201",
+      "doctor_id": "doc-101",
+      "date": "2026-08-01",
+      "time_slot": "10:00-10:30",
+      "status": "cancelled",
+      "created_at": "2026-08-01T08:37:38.622Z",
+      "updated_at": "2026-08-01T08:42:47.943Z"
+    }
+  ]
+}
